@@ -1,12 +1,18 @@
 # =============================================================================
-# RUN EXAMPLE: 
+# RUN EXAMPLE:
 # python NN_calculation.py \
-#   --ref-adata ./LINCS_scGPT_embeddings/02_Obtain_Embeddings/embeddings_full.h5ad \
-#   --query-adata ./LINCS_scGPT_embeddings/query_data.h5ad \
-#   --output-dir ./LINCS_scGPT_embeddings/Results/NN_distances \
+#   --ref-adata ./Data/LINCS_2020_adata_scGPT_FT.h5ad \
+#   --query-adata ./query_data.h5ad \
+#   --output-dir ./Results/NN_distances \
+#   --output-name nn_distances_query_ref.h5 \
+#   --order-ref-name order_emb_ref.pkl \
+#   --order-query-name order_query.pkl \
 #   --k 1000 \
 #   --batch-size 10 \
 #   --use-gpu
+#
+# The searches the notebooks read are listed in README section 5, each with the names it must be given: the order
+# files are named per search, so several searches can share one --output-dir.
 # =============================================================================
 
 
@@ -27,7 +33,7 @@ def parse_args() -> argparse.Namespace:
         description="Compute nearest-neighbor distances between scGPT embeddings using FAISS."
     )
 
-    parser.add_argument("--ref-adata", required=True, default='./LINCS_scGPT_embeddings/02_Obtain_Embeddings/embeddings_full.h5ad', help="Reference AnnData .h5ad file (LINCS embeddings).")
+    parser.add_argument("--ref-adata", required=True, default='./Data/LINCS_2020_adata_scGPT_FT.h5ad', help="Reference AnnData .h5ad file (LINCS embeddings).")
     parser.add_argument("--query-adata", required=True, help="Query AnnData .h5ad file.")
     parser.add_argument("--output-dir", required=True, help="Directory to save FAISS results.")
 
@@ -41,6 +47,17 @@ def parse_args() -> argparse.Namespace:
         "--output-name",
         default="nn_distances_query_ref.h5",
         help="Name of output HDF5 file.",
+    )
+    parser.add_argument(
+        "--order-ref-name",
+        default="order_emb_ref.pkl",
+        help="Name of the pickle holding the obs_names of the reference, in index order. Give one name per search: "
+             "two searches writing into the same --output-dir otherwise overwrite each other's order files.",
+    )
+    parser.add_argument(
+        "--order-query-name",
+        default="order_query.pkl",
+        help="Name of the pickle holding the obs_names of the query, in the row order of the output file.",
     )
 
     parser.add_argument("--k", type=int, default=1000, help="Number of nearest neighbors.")
@@ -102,8 +119,8 @@ def main() -> None:
 
     print("Number of vectors in the index:", index.ntotal)
 
-    pickle.dump(adata_ref.obs_names, open(output_dir / "order_emb_ref.pkl", "wb"))
-    pickle.dump(adata_query.obs_names, open(output_dir / "order_query.pkl", "wb"))
+    pickle.dump(adata_ref.obs_names, open(output_dir / args.order_ref_name, "wb"))
+    pickle.dump(adata_query.obs_names, open(output_dir / args.order_query_name, "wb"))
 
     print("Computing nearest neighbors and saving to:", output_path)
 

@@ -25,10 +25,10 @@
 
 # =============================================================================
 # RUN EXAMPLE: 
-# python finetune_scgpt_full_lincs.py \
-#   --adata-path ./LINCS_scGPT_embeddings/Data/LINCS_full.h5ad \ # path to the input data (GEx) in AnnData format
-#   --output-dir ./LINCS_scGPT_embeddings/01_Fine_Tuning/Results \ # directory to save the fine-tuned model 
-#   --wandb-dir ./LINCS_scGPT_embeddings/01_Fine_Tuning/wandb \ # directory to save the wandb logs
+# python 01_Fine_Tuning/finetune_scgpt_full_lincs.py \
+#   --adata-path ./Data/LINCS_2020_filtered.h5ad \ # path to the input data (GEx) in AnnData format
+#   --output-dir ./01_Fine_Tuning/Results \ # directory to save the fine-tuned model 
+#   --wandb-dir ./01_Fine_Tuning/wandb \ # directory to save the wandb logs
 #   --epochs 20 \
 #   --batch-size 32 \
 #   --learning-rate 1e-4
@@ -84,12 +84,14 @@ from scgpt import SubsetsBatchSampler
 from scgpt.utils import set_seed, category_str2int, eval_scib_metrics
 from cmapPy.pandasGEXpress.parse import parse
 
-REPO_ROOT = Path("./LINCS_scGPT_embeddings")
+REPO_ROOT = Path(".")   # the scripts are run from the repository root
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Fine-tune scGPT on the full LINCS dataset.")
     parser.add_argument("--adata-path", required=True, help="Input AnnData .h5ad file.")
-    parser.add_argument("--pretrained-model-dir", default=REPO_ROOT / "01_Fine_Tuning" / "Models" / "full_ft")
+    parser.add_argument("--pretrained-model-dir", default=REPO_ROOT / "01_Fine_Tuning" / "Models" / "scGPT_human",
+                        help="Checkpoint to initialise from: the pre-trained scGPT_human release. "
+                             "Models/full_ft and Models/HQ_ft are outputs of this script, not starting points.")
     parser.add_argument("--output-dir", required=True, help="Directory to save fine-tuned model and results.")
     parser.add_argument("--run-name", default=None)
     parser.add_argument("--wandb-project", default="LINCS-scGPT_full")

@@ -1,9 +1,9 @@
 # =============================================================================
 # RUN EXAMPLE: 
-# python obtain_embeddings.py \
-#   --adata-path ./LINCS_scGPT_embeddings/Data/LINCS_full.h5ad \
-#   --model-dir ./LINCS_scGPT_embeddings/01_Fine_Tuning/Results/my_run \
-#   --output-path ./LINCS_scGPT_embeddings/02_Embeddings/LINCS_full_scGPT.h5ad \
+# python 02_Obtain_Embeddings/obtain_embeddings.py \
+#   --adata-path ./Data/LINCS_2020_filtered.h5ad \
+#   --model-dir ./01_Fine_Tuning/Models/full_ft \
+#   --output-path ./Data/LINCS_2020_adata_scGPT_FT.h5ad \
 #   --batch-size 64 \
 #   --compute-umap
 # =============================================================================
@@ -15,8 +15,6 @@ from pathlib import Path
 
 import scanpy as sc
 import scgpt as scg
-
-REPO_ROOT = Path("./LINCS_scGPT_embeddings")
 
 
 
